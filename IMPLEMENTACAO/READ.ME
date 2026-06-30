@@ -1,0 +1,121 @@
+# Instruções para rodar o projeto
+
+Este diretório contém os módulos auxiliares usados pelo notebook principal do projeto de PLN. O ponto de entrada recomendado é o notebook:
+
+```text
+template-implementacao/main.ipynb
+```
+
+Os arquivos `train.csv`, `test.csv` e `sample_submission.csv` ficam na raiz do repositório, um nível acima de `template-implementacao`.
+
+## 1. Preparação do ambiente
+
+Abra um terminal na pasta `template-implementacao`:
+
+```powershell
+cd "C:\Users\Renan\Desktop\PLN proj\Projeto-PLN-master\template-implementacao"
+```
+
+Crie e ative um ambiente virtual, se ainda não existir:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+Instale as dependências:
+
+```powershell
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+```powershell
+python -m spacy download pt_core_news_sm
+```
+
+## 2. Execução recomendada
+
+O relatório completo está em `main.ipynb`. Execute as células em ordem.
+
+Algumas células são pesadas e controladas por flags, como:
+
+```python
+EXECUTAR_MODELOS_PESADOS = True
+EXECUTAR_VARIANTES_CARAS = False
+EXECUTAR_KFOLD = False
+```
+
+## 3. Organização dos scripts
+
+Os módulos principais são:
+
+- `preprocessamento.py`: limpeza, tokenização, stemming, stopwords e utilidades textuais.
+- `analise_exploratoria.py`: geração de tabelas e gráficos de EDA.
+- `experimentos.py`: modelos clássicos, modelos profundos, Transformers e escrita de submissões.
+- `analise_resultados.py`: relatórios, matriz de confusão e métricas auxiliares.
+- `notebook_relatorio.py`: funções de apoio usadas pelo notebook.
+
+Os scripts executáveis ficam no mesmo diretório `scripts/`:
+
+- `run_pipeline.py`: pipeline rápido com modelos clássicos.
+- `run_context_window_lexical.py`: modelo lexical com janela de páginas vizinhas.
+- `run_learned_sequence_refiner.py`: refinador sequencial aprendido usando logits lexicais/contextuais.
+- `run_sequence_calibration.py`: calibração/empilhamento dos refinadores sequenciais.
+- `run_transformer_context_window.py`: Transformer com contexto textual de páginas vizinhas.
+- `run_cache_neighbor_bert_logits.py`: geração de logits BERTimbau usados como contexto.
+- `run_bert_neighbor_sequence_refiner.py`: melhor refinador sequencial baseado em logits BERTimbau vizinhos.
+
+
+## 4. Rodando scripts pela linha de comando
+
+Execute os comandos a partir de `template-implementacao`, não de dentro da pasta `scripts`.
+
+Exemplo de pipeline rápido:
+
+```powershell
+python scripts\run_pipeline.py
+```
+
+Exemplo do modelo lexical com janela de contexto:
+
+```powershell
+python scripts\run_context_window_lexical.py --radius 2 --baseline legal_blend --context-mode strict
+```
+
+Exemplo do refinador sequencial lexical:
+
+```powershell
+python scripts\run_learned_sequence_refiner.py
+```
+
+Exemplo para gerar os logits BERTimbau vizinhos:
+
+```powershell
+python scripts\run_cache_neighbor_bert_logits.py
+```
+
+Exemplo do melhor refinador sequencial:
+
+```powershell
+python scripts\run_bert_neighbor_sequence_refiner.py
+```
+
+Todos esses scripts aceitam `--help`:
+
+```powershell
+python scripts\run_bert_neighbor_sequence_refiner.py --help
+```
+
+## 5. Artefatos importantes em `outputs/`
+
+Os principais artefatos usados pelo notebook final são:
+
+- `outputs/submissions/bert_neighbor_sequence_refiner.csv`
+- `outputs/submissions/context_window_legal_blend_r2_strict_clean.csv`
+- `outputs/submissions/learned_sequence_refiner.csv`
+- `outputs/bert_neighbor_sequence_refiner/`
+- `outputs/learned_sequence_refiner/`
+- `outputs/analise_resultados/cache_logits/`
+- `outputs/figs_notebook/`
+- `outputs/notebook_execucao/`
